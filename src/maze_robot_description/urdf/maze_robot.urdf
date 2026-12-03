@@ -1,0 +1,347 @@
+<?xml version="1.0"?>
+<robot name="my_robot">
+
+  <!-- Materials -->
+  <material name="green">
+    <color rgba="0 0.6 0 1"/>
+  </material>
+
+  <material name="grey">
+    <color rgba="0.8 0.5 0.6 1"/>
+  </material>
+
+  <material name="white">
+    <color rgba="1 1 1 1"/>
+  </material>
+
+  <!-- ==================== BASE ==================== -->
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.1"/>
+      <geometry>
+        <box size="0.6 0.4 0.2"/>
+      </geometry>
+      <material name="green"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.1"/>
+      <geometry>
+        <box size="0.6 0.4 0.2"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin xyz="0 0 0.1"/>
+      <mass value="5"/>
+      <inertia
+        ixx="0.0833"
+        iyy="0.1667"
+        izz="0.2167"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== LIDAR ==================== -->
+
+  <link name="lidar">
+    <visual>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="white"/>
+    </visual>
+
+    <inertial>
+      <mass value="0.1"/>
+      <inertia
+        ixx="0.00027"
+        iyy="0.00027"
+        izz="0.0005"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== REAR LEFT WHEEL ==================== -->
+
+  <link name="left_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin rpy="1.5708 0 0"/>
+      <mass value="0.5"/>
+      <inertia
+        ixx="0.001354"
+        iyy="0.001354"
+        izz="0.0025"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== REAR RIGHT WHEEL ==================== -->
+
+  <link name="right_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin rpy="1.5708 0 0"/>
+      <mass value="0.5"/>
+      <inertia
+        ixx="0.001354"
+        iyy="0.001354"
+        izz="0.0025"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== FRONT LEFT WHEEL ==================== -->
+
+  <link name="front_left_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin rpy="1.5708 0 0"/>
+      <mass value="0.5"/>
+      <inertia
+        ixx="0.001354"
+        iyy="0.001354"
+        izz="0.0025"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== FRONT RIGHT WHEEL ==================== -->
+
+  <link name="front_right_wheel">
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+      <material name="grey"/>
+    </visual>
+
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry>
+        <cylinder radius="0.1" length="0.05"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <origin rpy="1.5708 0 0"/>
+      <mass value="0.5"/>
+      <inertia
+        ixx="0.001354"
+        iyy="0.001354"
+        izz="0.0025"
+        ixy="0"
+        ixz="0"
+        iyz="0"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== JOINTS ==================== -->
+
+  <!-- Base joint -->
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.1"/>
+  </joint>
+
+  <!-- LiDAR joint -->
+  <joint name="base_lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar"/>
+    <origin xyz="0 0 0.225"/>
+  </joint>
+
+  <!-- Rear left wheel -->
+  <joint name="base_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="-0.15 0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Rear right wheel -->
+  <joint name="base_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="-0.15 -0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Front left wheel -->
+  <joint name="base_front_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="front_left_wheel"/>
+    <origin xyz="0.15 0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Front right wheel -->
+  <joint name="base_front_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="front_right_wheel"/>
+    <origin xyz="0.15 -0.225 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ==================== WHEEL FRICTION ==================== -->
+
+  <gazebo reference="left_wheel">
+    <mu1>0.3</mu1>
+    <mu2>0.3</mu2>
+  </gazebo>
+
+  <gazebo reference="right_wheel">
+    <mu1>0.3</mu1>
+    <mu2>0.3</mu2>
+  </gazebo>
+
+  <gazebo reference="front_left_wheel">
+    <mu1>0.3</mu1>
+    <mu2>0.3</mu2>
+  </gazebo>
+
+  <gazebo reference="front_right_wheel">
+    <mu1>0.3</mu1>
+    <mu2>0.3</mu2>
+  </gazebo>
+
+  <!-- ==================== GAZEBO PLUGINS ==================== -->
+
+  <gazebo>
+
+    <!-- Four-wheel differential/skid-steer drive -->
+    <plugin
+      filename="gz-sim-diff-drive-system"
+      name="gz::sim::systems::DiffDrive">
+
+      <left_joint>base_left_wheel_joint</left_joint>
+      <left_joint>base_front_left_wheel_joint</left_joint>
+
+      <right_joint>base_right_wheel_joint</right_joint>
+      <right_joint>base_front_right_wheel_joint</right_joint>
+
+      <wheel_separation>0.58</wheel_separation>
+      <wheel_radius>0.1</wheel_radius>
+
+      <topic>cmd_vel</topic>
+      <odom_topic>odom</odom_topic>
+      <tf_topic>tf</tf_topic>
+
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+
+      <odom_publish_frequency>30</odom_publish_frequency>
+
+    </plugin>
+
+    <!-- Joint state publisher -->
+    <plugin
+      filename="gz-sim-joint-state-publisher-system"
+      name="gz::sim::systems::JointStatePublisher">
+
+      <topic>joint_states</topic>
+
+    </plugin>
+
+  </gazebo>
+
+  <!-- ==================== UPGRADED GPU LIDAR ==================== -->
+
+  <gazebo reference="lidar">
+
+    <sensor name="lidar" type="gpu_lidar">
+
+      <topic>scan</topic>
+      <gz_frame_id>lidar</gz_frame_id>
+
+      <!-- Updated sensor frequency -->
+      <update_rate>20</update_rate>
+
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+
+      <lidar>
+
+        <!-- 360-degree horizontal scanning -->
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+
+        <!-- Improved detection range -->
+        <range>
+          <min>0.12</min>
+          <max>15.0</max>
+          <resolution>0.01</resolution>
+        </range>
+
+      </lidar>
+
+    </sensor>
+
+  </gazebo>
+
+</robot>

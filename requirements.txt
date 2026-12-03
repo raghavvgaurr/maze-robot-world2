@@ -1,0 +1,18 @@
+# ROS 2
+ros-jazzy-xacro
+ros-jazzy-joint-state-publisher
+ros-jazzy-joint-state-publisher-gui
+ros-jazzy-robot-state-publisher
+ros-jazzy-rviz2
+
+# Gazebo / ROS-Gazebo integration
+ros-jazzy-ros-gz-sim
+ros-jazzy-ros-gz-bridge
+
+# Robot control
+ros-jazzy-ros2-control
+ros-jazzy-ros2-controllers
+
+# Navigation
+ros-jazzy-navigation2
+ros-jazzy-nav2-bringup

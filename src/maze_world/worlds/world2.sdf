@@ -1,0 +1,395 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+
+  <world name="maze_world">
+
+    <!-- ========================================================= -->
+    <!-- PHYSICS                                                   -->
+    <!-- ========================================================= -->
+
+    <physics name="default_physics" type="ode">
+      <max_step_size>0.005</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>200</real_time_update_rate>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+
+    <!-- ========================================================= -->
+    <!-- LIGHTING                                                  -->
+    <!-- ========================================================= -->
+
+    <light name="sun" type="directional">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.3 -1</direction>
+    </light>
+
+    <!-- ========================================================= -->
+    <!-- FLOOR                                                     -->
+    <!-- ========================================================= -->
+
+    <model name="floor">
+      <static>true</static>
+
+      <link name="floor_link">
+
+        <collision name="floor_collision">
+          <geometry>
+            <box>
+              <size>10.0 10.0 0.10</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="floor_visual">
+          <geometry>
+            <box>
+              <size>10.0 10.0 0.10</size>
+            </box>
+          </geometry>
+
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.65 0.65 0.65 1</diffuse>
+          </material>
+        </visual>
+
+      </link>
+
+      <pose>0 0 -0.05 0 0 0</pose>
+    </model>
+
+
+    <!-- ========================================================= -->
+    <!-- OUTER BOUNDARY WALLS                                      -->
+    <!-- ========================================================= -->
+
+    <!--
+         Maze coordinates:
+
+              y = -5
+              TOP
+        ┌────────  ────────┐
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        │                  │
+        └────────  ────────┘
+              y = +5
+
+        X direction:
+        -5 ---------------- +5
+
+        Top opening  = 1.5 m
+        Bottom opening = 1.5 m
+    -->
+
+
+    <!-- TOP LEFT OUTER WALL -->
+    <model name="outer_top_left">
+      <static>true</static>
+      <pose>-2.875 -4.925 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- TOP RIGHT OUTER WALL -->
+    <model name="outer_top_right">
+      <static>true</static>
+      <pose>2.875 -4.925 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- LEFT OUTER WALL -->
+    <model name="outer_left">
+      <static>true</static>
+      <pose>-4.925 0 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.15 10.0 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.15 10.0 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- RIGHT OUTER WALL -->
+    <model name="outer_right">
+      <static>true</static>
+      <pose>4.925 0 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.15 10.0 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.15 10.0 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- BOTTOM LEFT OUTER WALL -->
+    <model name="outer_bottom_left">
+      <static>true</static>
+      <pose>-2.875 4.925 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- BOTTOM RIGHT OUTER WALL -->
+    <model name="outer_bottom_right">
+      <static>true</static>
+      <pose>2.875 4.925 0.25 0 0 0</pose>
+
+      <link name="wall">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>4.25 0.15 0.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.15 0.15 1</ambient>
+            <diffuse>0.20 0.20 0.20 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- ========================================================= -->
+    <!-- INTERNAL MAZE WALLS                                      -->
+    <!-- ========================================================= -->
+
+    <!-- TOP SECTION -->
+
+    <!-- Wall 1 -->
+
+    <!-- Wall 2 -->
+
+    <!-- Wall 3 -->
+
+    <!-- Wall 4 -->
+
+    <!-- Wall 5 -->
+
+
+    <!-- ========================================================= -->
+    <!-- MIDDLE SECTION                                             -->
+    <!-- ========================================================= -->
+
+    <!-- Wall 6 -->
+
+    <!-- Wall 7 -->
+
+    <!-- Wall 8 -->
+
+    <!-- Wall 9 -->
+
+    <!-- Wall 10 -->
+
+    <!-- Wall 11 -->
+
+
+    <!-- ========================================================= -->
+    <!-- LOWER SECTION                                              -->
+    <!-- ========================================================= -->
+
+    <!-- Wall 12 -->
+
+    <!-- Wall 13 -->
+
+    <!-- Wall 14 -->
+
+    <!-- Wall 15 -->
+
+    <!-- Wall 16 -->
+
+
+    <!-- ========================================================= -->
+    <!-- LOWER-RIGHT SMALL STRUCTURE                                -->
+    <!-- ========================================================= -->
+
+    <!-- Wall 17 -->
+
+    <!-- Wall 18 -->
+
+    <!-- Wall 19 -->
+
+
+    <!-- ========================================================= -->
+    <!-- AMBIENT WORLD                                              -->
+    <!-- ========================================================= -->
+
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+      <!-- world2: simple zigzag -->
+    <model name="w2_wall_a">
+      <static>true</static>
+      <pose>-1.175 -2.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+          <material>
+            <ambient>0.05 0.05 0.05 1</ambient>
+            <diffuse>0.1 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="w2_wall_b">
+      <static>true</static>
+      <pose>1.175 0.0 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+          <material>
+            <ambient>0.05 0.05 0.05 1</ambient>
+            <diffuse>0.1 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="w2_wall_c">
+      <static>true</static>
+      <pose>-1.175 2.5 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>7.35 0.15 0.5</size></box></geometry>
+          <material>
+            <ambient>0.05 0.05 0.05 1</ambient>
+            <diffuse>0.1 0.1 0.1 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+</world>
+
+</sdf>

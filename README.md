@@ -7,6 +7,10 @@ A differential-drive robot that maps an unknown arena with its LiDAR, plans a pa
 Everything runs on ROS 2 Jazzy and Gazebo Sim (gz-sim, Harmonic), with no Nav2 or SLAM
 toolbox: the mapper, planner and controller are written from scratch in Python.
 
+**Live browser demo:** https://maze-robot-world2.vercel.app
+(a JavaScript port of the mapper, planner and controller with a simple LiDAR and diff-drive
+stand-in for Gazebo; source in [`web-demo/`](web-demo), self-check: `node web-demo/test_sim.js`)
+
 ---
 
 ## 1. How it works

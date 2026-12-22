@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maze robot, World 2</title>
+<meta name="claude:search" content="Live browser simulation of an autonomous differential-drive robot mapping a zigzag maze with LiDAR, building an occupancy grid and planning a path with A*, Dijkstra, BFS or DFS. Viewers start, pause and reset the run, tap the map to set a goal and compare planners. Looks like an RViz top-down view with a control panel and node log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--ink:light-dark(#111214,#eceef1);--mute:light-dark(#5c6068,#9aa0a8);--card:light-dark(#f6f7f8,#1d1f22);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--path:light-dark(#0a7d3b,#3ddc84)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+header,main,section{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:22px;padding-bottom:10px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:600;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-weight:600}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;padding-bottom:20px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:manipulation;cursor:crosshair}
+.badge{position:absolute;left:12px;top:12px;font:500 13px "Geist Mono",monospace;background:var(--card);border:1px solid var(--line);padding:4px 9px;border-radius:8px}
+.badge.ok{background:var(--path);color:#fff;border-color:transparent}
+.badge.warn{background:var(--acc);color:#fff;border-color:transparent}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--mute)}
+.panel{display:grid;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.box h3{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:500 15px Geist,system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 10px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:6px}
+label.tg{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+label.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.sl{display:grid;gap:4px;font-size:15px}
+.sl input{width:100%;accent-color:var(--acc);height:28px}
+.sl small{color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.stats div{display:grid}
+.stats b{font:500 22px "Geist Mono",monospace;line-height:1.2}
+.stats span{font-size:13px;color:var(--mute)}
+.log{font:13px/1.5 "Geist Mono",monospace;height:150px;overflow:auto;background:var(--bg);border-radius:8px;padding:8px;margin:0;white-space:pre-wrap}
+.log .w{color:var(--acc)}.log .g{color:var(--path);font-weight:600}
+section{padding-top:18px;padding-bottom:18px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.node{flex:1 1 170px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.node b{display:block;font-size:15px}.node code{font:13px "Geist Mono",monospace;color:var(--acc)}
+.node p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:90px minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bar .tr{background:var(--card);border:1px solid var(--line);border-radius:8px;height:30px;position:relative;overflow:hidden}
+.bar .fl{height:100%;background:var(--ink);opacity:.85}
+.bar .fl.best{background:var(--acc);opacity:1}
+.bar .tx{position:absolute;left:6px;top:4px;font:500 13px "Geist Mono",monospace;color:var(--ink);background:var(--card);padding:1px 6px;border-radius:5px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td code{font:13px "Geist Mono",monospace}
+.scroll{overflow-x:auto}
+footer{max-width:1240px;margin:0 auto;padding:10px 16px 40px;font-size:13px;color:var(--mute)}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Autonomous maze navigation, World 2</h1>
+  <p class="sub">A differential-drive robot maps an unknown zigzag arena with its 360° LiDAR, re-plans every second and drives itself to the far exit. Same nodes, topics and parameters as the ROS 2 Jazzy project.</p>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="cv" aria-label="Top-down view of the maze, the occupancy map, LiDAR hits, planned path and robot"></canvas>
+    <div class="badge" id="badge">ready</div>
+    <div class="hint">Tap the map to move the goal</div>
+  </div>
+
+  <div class="panel">
+    <div class="box">
+      <div class="row"><button class="go" id="run">Start</button><button id="reset">Reset</button></div>
+    </div>
+    <div class="box">
+      <h3>Planner (maze_planner algorithm)</h3>
+      <div class="seg" id="algo">
+        <button data-v="astar" aria-pressed="true">A*</button><button data-v="dijkstra">Dijkstra</button><button data-v="bfs">BFS</button><button data-v="dfs">DFS</button>
+      </div>
+      <h3 style="margin-top:12px">Speed</h3>
+      <div class="seg s3" id="speed">
+        <button data-v="1">1×</button><button data-v="3" aria-pressed="true">3×</button><button data-v="6">6×</button>
+      </div>
+    </div>
+    <div class="box">
+      <div class="stats">
+        <div><b id="sT">0.0 s</b><span>sim time</span></div>
+        <div><b id="sD">0.0 m</b><span>distance driven</span></div>
+        <div><b id="sP">–</b><span>path cells</span></div>
+        <div><b id="sE">–</b><span>cells expanded</span></div>
+        <div><b id="sF">–</b><span>front range</span></div>
+        <div><b id="sC">0.00 / 0.00</b><span>cmd_vel lin / ang</span></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Layers</h3>
+      <label class="tg"><input type="checkbox" id="lScan" checked> LiDAR hits (/scan)</label>
+      <label class="tg"><input type="checkbox" id="lInf" checked> Inflated obstacles (0.35 m)</label>
+      <label class="tg"><input type="checkbox" id="lVis"> Cells the planner expanded</label>
+      <label class="tg"><input type="checkbox" id="lTruth"> Real walls (ground truth)</label>
+      <div class="sl" style="margin-top:6px">
+        <label for="stop">stop_dist: <b id="stopV"></b> m</label>
+        <input type="range" id="stop" min="0.2" max="1.2" step="0.05" value="0.4">
+      </div>
+      <div class="sl" style="margin-top:6px">
+        <label for="look">lookahead: <b id="lookV"></b> m</label>
+        <input type="range" id="look" min="0.3" max="1.2" step="0.05" value="0.5">
+        <small>ROS defaults are 1.0 m for both. With those the robot cuts the first wall end and holds there ("obstacle ahead, holding", see the README's troubleshooting), so the demo starts at 0.5 m lookahead and 0.4 m stop distance. Drag them back to 1.0 to show the problem.</small>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Node log</h3>
+      <pre class="log" id="log" aria-live="polite"></pre>
+    </div>
+  </div>
+</main>
+
+<section>
+  <h2>How the nodes talk</h2>
+  <div class="flow">
+    <div class="node"><b>Gazebo Sim</b><code>/scan /odom</code><p>World 2 arena, 720-beam LiDAR (0.12–15 m), diff-drive plugin.</p></div>
+    <div class="node"><b>obstacle_detector</b><code>/obstacle_ranges</code><p>Closest range in 6 sectors; front is ±20°.</p></div>
+    <div class="node"><b>maze_mapping</b><code>/map</code><p>Log-odds occupancy grid, 0.1 m cells, 140 × 120, published at 2 Hz.</p></div>
+    <div class="node"><b>maze_planner</b><code>/path</code><p>Drops stray hits, inflates by 0.35 m, geofences the arena, re-plans at 1 Hz.</p></div>
+    <div class="node"><b>maze_controller</b><code>/cmd_vel</code><p>Pure pursuit to a lookahead point; turns in place above 0.6 rad error; holds inside stop_dist.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Planner comparison on the map built so far</h2>
+  <p class="sub">Runs all four algorithms from the spawn point to the goal on the current /map. Run the robot first so the map has walls in it.</p>
+  <div style="margin:12px 0"><button id="cmp">Compare A*, Dijkstra, BFS, DFS</button></div>
+  <div class="bars" id="bars"></div>
+  <p class="note" id="cmpNote"></p>
+</section>
+
+<section>
+  <h2>Parameters</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Node</th><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody id="params"></tbody>
+  </table></div>
+</section>
+
+<footer>This page is a browser port of the project's Python nodes plus a simple stand-in for Gazebo (ray-cast LiDAR and diff-drive physics). The real project runs on ROS 2 Jazzy and Gazebo Sim Harmonic. Source: <a href="https://github.com/raghavvgaurr/maze-robot-world2">github.com/raghavvgaurr/maze-robot-world2</a></footer>
+
+<script src="sim.js"></script>
+<script>
+{
+const { Sim, WALLS, BOUNDS, OX, OY, W, H, RES } = MazeSim;
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H;
+const octx = off.getContext('2d'), img = octx.createImageData(W, H);
+
+let sim = new Sim({ stopDist: 0.4, look: 0.5 }), running = false, speed = 3, last = 0, logN = 0;
+
+const PARAMS = [
+  ['maze_mapping', 'resolution / size', '0.1 m, 140 × 120 cells'],
+  ['maze_mapping', 'log-odds occ / free / clamp', '+0.85 / −0.4 / ±5'],
+  ['maze_planner', 'algorithm', 'astar | dijkstra | bfs | dfs'],
+  ['maze_planner', 'goal_x, goal_y (odom)', '8.9, 0.0'],
+  ['maze_planner', 'inflation', '0.35 m'],
+  ['maze_planner', 'geofence x / y', '−0.5…9.1 / −4.8…4.8 m'],
+  ['maze_controller', 'max_lin / max_ang', '1 m/s / 0.8 rad/s'],
+  ['maze_controller', 'lookahead', '1.0 m (demo slider, starts at 0.5)'],
+  ['maze_controller', 'goal_tol', '0.3 m'],
+  ['maze_controller', 'stop_dist', '1.0 m (demo slider, starts at 0.4)'],
+];
+$('params').innerHTML = PARAMS.map(r => `<tr>${r.map((c, i) => `<td>${i === 1 ? `<code>${c}</code>` : c}</td>`).join('')}</tr>`).join('');
+
+let scale = 1, dpr = 1;
+// world view: x right, y up, arena ±5.3 m. Drawn directly in odom coords:
+// screen x = (-oy + 5.3)·s, screen y = (9.6 - ox)·s   (odom -> world is a 90° turn)
+const toOdom = (px, py) => [9.6 - py / scale, 5.3 - px / scale];
+
+function size() {
+  dpr = devicePixelRatio || 1;
+  const w = cv.clientWidth;
+  cv.width = w * dpr; cv.height = w * dpr; scale = w / 10.6;
+  draw();
+}
+new ResizeObserver(size).observe(cv);
+
+function rgb(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+
+function draw() {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  const unk = dark ? [29, 31, 34] : [214, 217, 221], fre = dark ? [52, 56, 62] : [255, 255, 255], occ = dark ? [235, 238, 242] : [17, 18, 20];
+  const inf = rgb('#ff4f00'), vis = dark ? [70, 110, 170] : [150, 185, 235];
+  const d = img.data, m = sim.map, b = $('lInf').checked && sim.blocked, v = $('lVis').checked && sim.visited;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x, p = k * 4;
+    let c = m[k] === 100 ? occ : m[k] === 0 ? fre : unk;
+    if (m[k] !== 100 && v && v[k]) c = c.map((q, i) => (q + vis[i]) >> 1);
+    if (m[k] !== 100 && b && b[k]) {
+      const cx = OX + (x + .5) * RES, cy = OY + (y + .5) * RES;
+      const fence = cx < BOUNDS.x0 || cx > BOUNDS.x1 || cy < BOUNDS.y0 || cy > BOUNDS.y1;
+      if (!fence) c = c.map((q, i) => (q * 3 + inf[i]) >> 2);
+    }
+    d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+
+  const s = scale * dpr;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = `rgb(${unk})`; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(0, -s, -s, 0, 5.3 * s, 9.6 * s);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, OX, OY, W * RES, H * RES);
+
+  if ($('lTruth').checked) {
+    ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 0.03; ctx.setLineDash([0.08, 0.06]);
+    for (const w of WALLS) ctx.strokeRect(w.x0, w.y0, w.x1 - w.x0, w.y1 - w.y0);
+    ctx.setLineDash([]);
+  }
+  if ($('lScan').checked) {
+    ctx.fillStyle = '#ff2a2a';
+    for (const [x, y] of sim.hits) ctx.fillRect(x - 0.03, y - 0.03, 0.06, 0.06);
+  }
+  if (sim.path.length) {
+    ctx.strokeStyle = dark ? '#3ddc84' : '#0a7d3b'; ctx.lineWidth = 0.07; ctx.lineJoin = 'round';
+    ctx.beginPath(); sim.path.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  }
+  // goal
+  const [gx, gy] = sim.goal;
+  ctx.strokeStyle = '#ff4f00'; ctx.lineWidth = 0.06;
+  ctx.beginPath(); ctx.arc(gx, gy, 0.3, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(gx - .18, gy); ctx.lineTo(gx + .18, gy); ctx.moveTo(gx, gy - .18); ctx.lineTo(gx, gy + .18); ctx.stroke();
+  // robot: 0.6 × 0.4 m chassis, wheels, lidar
+  const [x, y, yaw] = sim.pose;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(yaw);
+  ctx.fillStyle = '#222'; for (const [wx, wy] of [[-.15, .25], [-.15, -.25], [.15, .25], [.15, -.25]]) ctx.fillRect(wx - .1, wy - .025, .2, .05);
+  ctx.fillStyle = '#ff4f00'; ctx.fillRect(-.3, -.2, .6, .4);
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(0, 0, .1, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = .04; ctx.beginPath(); ctx.moveTo(.05, 0); ctx.lineTo(.27, 0); ctx.stroke();
+  ctx.restore();
+}
+
+function badge() {
+  const el = $('badge');
+  if (sim.done) { el.textContent = 'GOAL REACHED'; el.className = 'badge ok'; }
+  else if (sim.holding) { el.textContent = 'obstacle ahead, holding'; el.className = 'badge warn'; }
+  else { el.textContent = running ? `${sim.algo} · driving` : sim.t ? 'paused' : 'ready'; el.className = 'badge'; }
+}
+
+function stats() {
+  $('sT').textContent = sim.t.toFixed(1) + ' s';
+  $('sD').textContent = sim.driven.toFixed(1) + ' m';
+  $('sP').textContent = sim.pathCells ? sim.pathCells.length : '–';
+  $('sE').textContent = sim.expanded || '–';
+  $('sF').textContent = sim.scan ? sim.front.toFixed(2) + ' m' : '–';
+  $('sC').textContent = sim.cmd[0].toFixed(2) + ' / ' + sim.cmd[1].toFixed(2);
+  const lg = $('log');
+  if (sim.log.length !== logN || sim.log.at(-1) !== lg._last) {
+    lg.innerHTML = '';
+    for (const l of sim.log.slice(-60)) {
+      const line = document.createElement('div');
+      line.textContent = `[${l.level}] [${l.t.toFixed(1)}] [${l.node}]: ${l.msg}`;
+      if (l.level === 'WARN') line.className = 'w';
+      if (l.msg === 'GOAL REACHED') line.className = 'g';
+      lg.appendChild(line);
+    }
+    lg.scrollTop = lg.scrollHeight; logN = sim.log.length; lg._last = sim.log.at(-1);
+  }
+  badge();
+}
+
+function frame(ts) {
+  if (!running) return;
+  const dt = Math.min(0.25, (ts - (last || ts)) / 1000); last = ts;
+  sim.step(dt * speed);
+  if (sim.done) setRunning(false);
+  draw(); stats();
+  requestAnimationFrame(frame);
+}
+
+function setRunning(on) {
+  running = on; last = 0;
+  $('run').textContent = on ? 'Pause' : sim.done ? 'Run again' : sim.t ? 'Resume' : 'Start';
+  badge();
+  if (on) requestAnimationFrame(frame);
+}
+
+$('run').onclick = () => {
+  if (sim.done) { newSim(); }
+  setRunning(!running);
+};
+function newSim() {
+  const goal = sim.goal, algo = sim.algo;
+  sim = new Sim({ algo, goal, stopDist: +$('stop').value, look: +$('look').value });
+  logN = 0;
+}
+$('reset').onclick = () => { setRunning(false); newSim(); setRunning(false); draw(); stats(); };
+
+function seg(id, fn) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of $(id).children) x.setAttribute('aria-pressed', x === b);
+    fn(b.dataset.v);
+  });
+}
+seg('algo', v => { sim.algo = v; sim.say('param', `maze_planner algorithm set to ${v}`); if (!sim.done && sim.t) sim.plan(); draw(); stats(); });
+seg('speed', v => { speed = +v; });
+
+$('stop').oninput = () => { $('stopV').textContent = (+$('stop').value).toFixed(2); sim.stopDist = +$('stop').value; };
+$('stop').oninput();
+$('look').oninput = () => { $('lookV').textContent = (+$('look').value).toFixed(2); sim.look = +$('look').value; };
+$('look').oninput();
+for (const id of ['lScan', 'lInf', 'lVis', 'lTruth']) $(id).onchange = draw;
+
+cv.addEventListener('click', e => {
+  const r = cv.getBoundingClientRect();
+  const [ox, oy] = toOdom(e.clientX - r.left, e.clientY - r.top);
+  if (ox < BOUNDS.x0 || ox > BOUNDS.x1 || oy < BOUNDS.y0 || oy > BOUNDS.y1) return;
+  sim.goal = [+ox.toFixed(2), +oy.toFixed(2)];
+  sim.done = false;
+  sim.say('param', `goal set to (${sim.goal[0]}, ${sim.goal[1]}) in odom`);
+  if (sim.t) sim.plan();
+  setRunning(running);
+  draw(); stats();
+});
+
+$('cmp').onclick = () => {
+  const names = { astar: 'A*', dijkstra: 'Dijkstra', bfs: 'BFS', dfs: 'DFS' };
+  const rows = Object.keys(names).map(a => {
+    const t = performance.now(), r = sim.planFrom([0, 0], sim.map, a);
+    let len = 0;
+    if (r.path) for (let i = 1; i < r.path.length; i++) { const p = r.path[i - 1], q = r.path[i]; len += (p % W !== q % W && ((p / W) | 0) !== ((q / W) | 0) ? Math.SQRT2 : 1) * RES; }
+    return { a, n: names[a], ok: !!r.path, len, exp: r.expanded || 0, ms: performance.now() - t };
+  });
+  const maxL = Math.max(...rows.map(r => r.len), 1), best = Math.min(...rows.filter(r => r.ok).map(r => r.len));
+  const maxE = Math.max(...rows.map(r => r.exp), 1);
+  $('bars').innerHTML = '<h3 style="margin:0;font-size:15px">Path length (m)</h3>' + rows.map(r =>
+    `<div class="bar"><span>${r.n}</span><div class="tr"><div class="fl ${r.ok && r.len <= best + 1e-9 ? 'best' : ''}" style="width:${r.ok ? r.len / maxL * 100 : 0}%"></div><span class="tx">${r.ok ? r.len.toFixed(2) + ' m' : 'no path'}</span></div></div>`).join('') +
+    '<h3 style="margin:10px 0 0;font-size:15px">Cells expanded (search effort)</h3>' + rows.map(r =>
+    `<div class="bar"><span>${r.n}</span><div class="tr"><div class="fl" style="width:${r.exp / maxE * 100}%"></div><span class="tx">${r.exp} cells · ${r.ms.toFixed(0)} ms</span></div></div>`).join('');
+  const known = sim.map.reduce((n, c) => n + (c !== -1), 0);
+  $('cmpNote').textContent = `Map known: ${(known / sim.map.length * 100).toFixed(0)}% of cells. A* and Dijkstra give the same shortest path; A* expands fewer cells thanks to its octile heuristic. BFS is shortest in steps, not metres, and DFS takes whatever route it finds first. In the live run DFS changes its route on every re-plan, so it can wander and not arrive, which is why A* is the default.`;
+};
+
+draw(); stats();
+}
+</script>
+</body>
+</html>
